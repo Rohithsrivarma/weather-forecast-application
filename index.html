@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather App</title>
+    <style>
+        /* Basic styling included here to keep it simple */
+        body { font-family: Arial; background-color: #f4f4f4; text-align: center; padding-top: 50px; }
+        .weather-card { background: white; padding: 20px; border-radius: 8px; width: 300px; margin: auto; box-shadow: 0px 0px 10px rgba(0,0,0,0.1); }
+        input { padding: 8px; width: 70%; margin-bottom: 10px; }
+        button { padding: 8px 15px; cursor: pointer; background-color: #007bff; color: white; border: none; border-radius: 4px; }
+        #result { margin-top: 20px; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <div class="weather-card">
+        <h2>Weather Forecast</h2>
+        <input type="text" id="cityInput" placeholder="Enter City Name">
+        <button onclick="getWeather()">Search</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function getWeather() {
+            const city = document.getElementById("cityInput").value;
+            const apiKey = "aa665e383db5ba9342c8eb62e72e57c6"; // <--- PUT YOUR KEY HERE
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+            if (city === "") {
+                alert("Please enter a city name");
+                return;
+            }
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.cod === "404") {
+                    document.getElementById("result").innerHTML = "<p>City not found.</p>";
+                } else if (data.cod === 401) {
+                    document.getElementById("result").innerHTML = "<p>Invalid API Key or Key not active yet (wait 30 mins).</p>";
+                } else {
+                    document.getElementById("result").innerHTML = `
+                        <div style="border-top: 1px solid #eee; padding-top: 10px;">
+                            <strong>City:</strong> ${data.name}<br>
+                            <strong>Temp:</strong> ${data.main.temp}°C<br>
+                            <strong>Humidity:</strong> ${data.main.humidity}%<br>
+                            <strong>Condition:</strong> ${data.weather[0].description}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById("result").innerHTML = "<p>Failed to fetch data. Check your internet.</p>";
+            }
+        }
+    </script>
+</body>
+</html>
